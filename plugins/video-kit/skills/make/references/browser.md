@@ -54,8 +54,8 @@ one line now and then ("Working on the storyboard; it'll appear in your browser"
 
 After the brief and the investigation, always, before the storyboard: three directions that
 differ at a glance (direction.md), each with two or three pictures. Pictures come from the
-references they gave, the gallery videos you studied (`inspireMe` true, or no references: find
-some, direction.md "Finding inspiration"), or a quick still of the direction itself. Write
+references they gave, the videos you looked at (always look, direction.md "Finding inspiration";
+with `inspireMe` true, the pictures matter most), or a quick still of the direction itself. Write
 `[{ "title": "<the world, in a few words>", "text": "<the story, the signature moment and the
 ending, two sentences>", "pictures": ["<frame paths from reference.mjs>"], "link": "<where it
 comes from, if anywhere>" }]` and run `node scripts/session.mjs ideas <file>`. The pictures are copied into the

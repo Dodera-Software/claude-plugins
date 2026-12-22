@@ -179,7 +179,8 @@ Check what's needed before doing any work, so nobody finds out after 20 minutes:
 - `video/src/videos/acme-teaser` and `video/src/brands/acme` are a made-up example; delete them once
   the product's own video exists. If `video/` exists already, add the new video next to the others.
 - **An older studio:** if `video/` came from an earlier version (it lacks files the template has,
-  like `src/kit/three/`, `scripts/site.mjs` or `scripts/room.mjs`), bring it up to date first: copy from the template
+  like `src/kit/three/`, `scripts/site.mjs` or `scripts/room.mjs`, or `grep -c "'scan'" video/scripts/reference.mjs`
+  finds nothing), bring it up to date first: copy from the template
   `src/kit/`, `scripts/`, `render.sh`, `Dockerfile`, `fonts.conf`, `package.json`, `tsconfig.json`,
   `package-lock.json`, `README.md`, `.gitignore` and `src/room/` (plus `src/tweaks.json` if it's missing, as
   `{}`), never `src/videos/`, `src/brands/` or `public/`. Remove
@@ -230,8 +231,8 @@ references/brand.md.
 found in the product, the references they gave (watched, not read about), inspiration you looked
 for, and the brand. Never from the kit's list of scenes, and never from the last video you made.
 
-First the direction: watch their references, look for inspiration when they gave none or asked for
-ideas, and pitch three directions that differ at a glance (a world, a story device, the signature
+First the direction: watch their references, look through 15–25 videos from several places
+(direction.md, "Finding inspiration"; tell them in a line that you're looking), and pitch three directions that differ at a glance (a world, a story device, the signature
 moment, the ending), with pictures. They pick one (or mix); write it into VISION.md. Skip this only
 when they described the video themselves; their idea is the direction.
 

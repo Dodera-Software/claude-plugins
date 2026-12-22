@@ -18,8 +18,8 @@ or anything they showed you.
    the problem its users complain about, the moment only it can show.
 3. **References they gave:** watch them properly (below). What they like in them is the strongest
    signal you have.
-4. **Inspiration you found:** when they gave none, or asked for ideas, look at videos made by
-   others (below) and bring back styles that would suit this product.
+4. **Inspiration you found:** for every video, look at many made by others (below) and bring back
+   what would suit this product.
 5. **The brand:** colours, type, logo, tone. It tints whatever world you choose; it doesn't choose
    it.
 
@@ -49,17 +49,52 @@ what they ticked and wrote.
 
 ## Finding inspiration
 
-When they have no reference, ask for ideas, or the brief is thin, go and look before you invent:
+Look before you invent, for every video, also when they gave a reference (theirs leads; what you
+find adds to it). Skip it only when they described the whole video themselves. What you'd draw
+without looking is the average of everything, and that's what people recognise as made by AI.
 
-- **A gallery of videos made with Claude:** https://skillry.dev/ai-videos/opus-5-5 (categories:
-  Explainers, Motion graphics, 3D scenes, Games). `node scripts/reference.mjs list <page>` lists
-  its entries with their words; pick 4–6 whose style could suit this product and audience (not
-  the most popular ones, the most fitting ones), and study each with `--frames 6`. Each entry also
-  shows the prompt its maker used, which tells you what they asked for.
-- **The web** (WebSearch): "<product category> explainer video", award-winning motion design for
-  the field, the product's own competitors' launch films (their style, never their content).
-- **The product itself:** its illustrations, its empty states, its mascot, its changelog's
-  humour. A direction that grows out of these is the most its own.
+**1. Look wide: 15 to 25 videos, from at least three of these places.** `scan` puts six frames of
+each video on one picture, so a dozen videos take seconds and a dozen pictures to look at:
+
+```bash
+node scripts/reference.mjs scan <page> --count 8             # the videos on a page; --from 8 for the next ones
+node scripts/reference.mjs scan <link> <link> <link>         # the one video each page or file is about
+```
+
+| Where | What's there | How |
+| --- | --- | --- |
+| https://godly.website/launch-videos | Hand-picked clips by designers: product launches, crafted objects, 3D | `scan` |
+| https://www.ordinaryfolk.co/work | One of the best motion studios: illustration, paint, texture, characters | `scan` |
+| https://www.thinkmojo.com/work | Films for software companies; some are filmed with actors, skip those | `scan` |
+| https://linear.app/changelog | A product's own screens, animated with restraint | `scan` |
+| https://60fps.design/shots | Small moments in apps: how a button, a card, a character moves | `scan` |
+| https://dixonbaxi.com/ | Bold brand films: type, colour, logos in motion | `list`, then `scan` one case study |
+| https://skillry.dev/ai-videos | Videos made by AI models, with the prompts: what's possible in code | open a gallery (such as `/opus-5-5`), `list` it, `scan` the entries that fit |
+| https://mixkit.co/free-after-effects-templates/ (`/promo/`, `/product/`, `/logo/`, `/title/`) | After Effects templates: how text, photos and shapes enter and leave | `scan`; take the movement only, the look is a template's |
+
+Choose places by what this product and audience call for, not from the top of the table. Add your
+own: WebSearch for "<product category> launch video", the studios behind films you admire, the
+changelogs and launch pages of products known for their craft in this field (competitors' style,
+never their content). `scan` works on any page that carries its video files. A place that
+refuses or shows nothing (Dribbble, Behance, YouTube, Vimeo and most template shops do) is
+skipped, never worked around; don't trouble the person with it.
+
+Look at the product itself too: its illustrations, empty states, mascot, its changelog's
+humour. A direction that grows out of these is the most its own.
+
+**2. Look closely at the best three or four.** Study each with `--frames 24` and write in
+VISION.md, with its link, what makes it good, precisely enough to build: not "smooth and modern"
+but "paper shapes with dry-brush edges, two greys and black; each cut is the camera following the
+hand". How things move (what leads, what follows, what overlaps, where it holds still), how one
+scene becomes the next, texture and light, how little is on screen, the ending.
+
+**3. Combine.** Each direction draws on at least two videos from different places, one for its
+world and another for its movement or its story, joined to something true of this product. One
+source alone is a copy. Leave out what several of them share by habit (glowing gradients on
+black, a tilted floating phone, a grid of cards): that's the fashion, not the idea.
+
+Read the `VISION.md` of the earlier videos (`video/src/videos/*/`) first: don't draw on the same
+sources twice.
 
 Take a style, a device or a rhythm, never another video's content, characters or brand. Keep the
 link of anything you drew on in VISION.md.
@@ -76,7 +111,7 @@ one. Each has:
   after, a countdown, a single object travelling through every scene).
 - **The signature moment** only this product could have, and **the ending**.
 - **Type, palette and motion,** in a line, with the brand in it.
-- **Pictures:** frames from the references or gallery videos it draws on, so the person sees it,
+- **Pictures:** frames or `scan` pictures of the videos it draws on, so the person sees it,
   not reads it.
 
 At least one of the three is bolder than you'd dare by default. In the browser, send them with

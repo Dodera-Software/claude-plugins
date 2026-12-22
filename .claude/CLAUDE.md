@@ -51,7 +51,7 @@ skills/make/template/             the studio copied into a product repo as video
                                   session.mjs (the guided flow's two-way channel with Claude),
                                   timeline.mjs, capture.mjs (screenshots and recordings), clip.mjs (people's own
                                   recordings), site.mjs, reference.mjs (watching a reference: a link or file → frames,
-                                  temporary; `list` reads a gallery)
+                                  temporary; `scan` puts six frames of each of a page's videos on one picture; `list` reads a gallery)
   fonts.conf                      makes Inter answer for system fonts in captures
   voice/                          the voice engine (Kokoro, kokoro-js), installed apart from the video app by scripts/voice.mjs
 ```
@@ -255,9 +255,10 @@ bundled ffmpeg (it has no `fps` filter; use `-r`):
 - **Every video is invented, not assembled.** Videos built from the kit's scene list all came out
   the same (chat pile-up, word swap, steps, list, end card), and a pixel-art reference the person
   gave produced none of its style, because the link was read as a page, never watched.
-  direction.md makes Claude watch references (`reference.mjs`), look for inspiration (the
-  skillry.dev gallery, the web), pitch three directions with pictures (`session.mjs ideas` in the
-  browser) and write the scenes from scratch; kit scenes are fallbacks, one or two at most. Don't
+  direction.md makes Claude watch references (`reference.mjs`), look through 15–25 videos from
+  several places for every video (its table lists only sites checked to hand out their video files
+  to a plain fetch; check a new one with `scan`, and look at the pictures, before adding it), pitch three
+  directions with pictures (`session.mjs ideas` in the browser) and write the scenes from scratch; kit scenes are fallbacks, one or two at most. Don't
   add rules or examples that push the storyboard back toward the kit's list.
 - **Downloads don't stay.** A studied reference's video is deleted as soon as its frames are out;
   frames live in the system's temporary folder, a day at most, and `reference.mjs clean` after

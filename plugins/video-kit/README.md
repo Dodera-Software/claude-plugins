@@ -96,7 +96,8 @@ first? Ask for "just the quick one": 1080p only, in about a quarter of the time.
 Give notes like a director ("this part is too fast", "make the ending punchier") and it redoes them.
 
 **Every video is made for you, not from a template.** Claude watches the videos you say you like
-(a link or a file), looks for inspiration when you have none, and before the storyboard shows you
+(a link or a file), looks through a couple of dozen films by good studios and designers for ideas
+that suit your product, and before the storyboard shows you
 three different directions, with pictures, to pick from: a hand-drawn story, a pixel-art game, a
 cinematic 3D film, whatever suits your product. Then it draws that video from scratch, around your
 brand.
@@ -194,8 +195,8 @@ in the project or tell Claude where they are, and it builds the video around the
   draws with), the fonts from Google Fonts while making the video, the voices the first time you
   choose a narrator (about 90 MB, from Hugging Face; shared with pr-podcast), and, once per video,
   the plugin's version number from GitHub to tell you about updates.
-- **Videos you point it to** (a link to a video you like, a gallery it looks through for ideas)
-  are downloaded only to take a few still pictures from them; the download is deleted straight
+- **Videos it looks at** (a link to a video you like, public galleries and studios' sites it looks
+  through for ideas) are downloaded only to take a few still pictures from them; the download is deleted straight
   away and the pictures within a day.
 - **In website mode** it visits the pages it reads, like a browser would, and downloads a public
   list of cookie notices to hide them.

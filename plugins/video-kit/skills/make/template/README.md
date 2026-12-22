@@ -13,6 +13,7 @@ npm install
 ./render.sh room [VideoId]           # the editor: play, edit words, lengths, order and voice lines, notes, versions, export
 node scripts/versions.mjs list <VideoId>    # the versions kept for Undo (7 days, the last 30)
 ./render.sh sheet reference.mp4      # contact sheets of a video you want to learn from
+node scripts/reference.mjs scan <page>  # the videos on a page at a glance, one picture each (temporary)
 node scripts/reference.mjs <link>    # frames of a video from a link or file, to study its style (temporary)
 npm run timeline                     # where each scene starts
 npm run studio                       # live preview with a timeline
