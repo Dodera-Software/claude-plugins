@@ -179,7 +179,7 @@ Check what's needed before doing any work, so nobody finds out after 20 minutes:
 - `video/src/videos/acme-teaser` and `video/src/brands/acme` are a made-up example; delete them once
   the product's own video exists. If `video/` exists already, add the new video next to the others.
 - **An older studio:** if `video/` came from an earlier version (it lacks files the template has,
-  like `src/kit/three/`, `scripts/site.mjs` or `scripts/room.mjs`, or `grep -c "'scan'" video/scripts/reference.mjs`
+  like `src/kit/three/`, `scripts/site.mjs` or `scripts/room.mjs`, or `grep -c demoAccount video/scripts/render.mjs`
   finds nothing), bring it up to date first: copy from the template
   `src/kit/`, `scripts/`, `render.sh`, `Dockerfile`, `fonts.conf`, `package.json`, `tsconfig.json`,
   `package-lock.json`, `README.md`, `.gitignore` and `src/room/` (plus `src/tweaks.json` if it's missing, as

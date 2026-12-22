@@ -14,7 +14,8 @@
 //   ./render.sh setup                    get the render image ready (the first time: about 3 GB, 5–10 minutes)
 //   ./render.sh clean                    remove render images other than this one (also done after every new build)
 //   ./render.sh capture <folder>         screenshots and recordings of the running app from
-//                                        src/videos/<folder>/capture.json (login details as VIDEO_* variables)
+//                                        src/videos/<folder>/capture.json (a demo account, when the
+//                                        plan signs in, is given as JSON on the input)
 //   ./render.sh clip <file> <name>       a screen recording someone made → public/recordings/<name>.mp4
 //   ./render.sh site <url> <folder> [/page …]  colours, fonts, logo, wording and screenshots of a
 //                                        public website → public/site/<folder>/
@@ -208,18 +209,16 @@ function ensureImage(image) {
 
 /** Runs a command in the render image with the project mounted; `entrypoint` replaces `npx remotion`. */
 function inImage(image, args, options = {}) {
-  run('docker', dockerArgs(image, args, options))
+  const { input } = options
+  run('docker', dockerArgs(image, args, options), input ? { input, stdio: ['pipe', 'inherit', 'inherit'] } : {})
 }
 
-function dockerArgs(image, args, { entrypoint, publicMode = 'ro', extraMount } = {}) {
-  // Only VIDEO_* variables reach the container (login details for capture); nothing else leaks in.
-  const env = Object.keys(process.env).filter(name => /^VIDEO_[A-Za-z0-9_]*$/.test(name)).flatMap(name => ['-e', name])
+function dockerArgs(image, args, { entrypoint, publicMode = 'ro', extraMount, input } = {}) {
   const mount = (from, to, mode) => ['-v', `${join(HERE, from)}:${to}${mode ? `:${mode}` : ''}`]
   return [
-    'run', '--rm',
+    'run', '--rm', ...(input ? ['-i'] : []),
     ...(entrypoint ? ['--entrypoint', entrypoint] : []),
     ...(extraMount ? ['-v', extraMount] : []),
-    ...env,
     '--add-host=host.docker.internal:host-gateway',
     ...mount('src', '/video/src', 'ro'),
     ...mount('public', '/video/public', publicMode),
@@ -273,7 +272,7 @@ async function renderPass(image, args, { from, to, what }) {
     child.on('close', code => done(code))
   })
   progress.write(from, what)
-  if (await attempt(process.env.VIDEO_CONCURRENCY ? [`--concurrency=${process.env.VIDEO_CONCURRENCY}`] : []) === 0) {
+  if (await attempt([]) === 0) {
     return
   }
   console.log('The render ran out of room; trying again more slowly, two frames at a time...')
@@ -291,6 +290,32 @@ function handBack(image, ...paths) {
   if (process.platform === 'linux' && process.getuid) {
     inImage(image, ['-R', `${process.getuid()}:${process.getgid()}`, ...paths], { entrypoint: 'chown', publicMode: 'rw' })
   }
+}
+
+/**
+ * The demo account a capture signs in with, given on this script's input as JSON, or undefined when the
+ * plan doesn't sign in. Nothing is looked up on the computer, and nothing of its environment goes
+ * into the container.
+ */
+function demoAccount(steps) {
+  if (steps.some(step => /^\$VIDEO_/.test(step.value ?? ''))) {
+    console.error('This capture.json is from an older version. In its login steps, write "demo": "email" and "demo": "password" instead of "value": "$…".')
+    finish(1)
+  }
+  const needed = [...new Set(steps.map(step => step.demo).filter(Boolean))]
+  if (!needed.length) {
+    return undefined
+  }
+  let given = {}
+  try {
+    given = JSON.parse(process.stdin.isTTY ? '{}' : readFileSync(0, 'utf8'))
+  } catch {}
+  const missing = needed.filter(name => typeof given?.[name] !== 'string' || !given[name])
+  if (missing.length) {
+    console.error(`The plan signs in with a demo account; give its ${missing.join(' and ')} as JSON on the input (references/capture.md).`)
+    finish(1)
+  }
+  return JSON.stringify(Object.fromEntries(needed.map(name => [name, given[name]])))
 }
 
 // The commands.
@@ -386,6 +411,7 @@ if (command === 'capture') {
   console.log('Capturing from the running app (it must be up, with its database and demo data)...')
   // An app on this computer that listens only on ::1 gets a way in from Docker for the capture.
   const plan = JSON.parse(readFileSync(join(HERE, 'src', 'videos', folder, 'capture.json'), 'utf8'))
+  const demo = demoAccount([...(plan.login ?? []), ...plan.steps])
   const base = new URL(plan.baseUrl)
   const ports = ['localhost', '127.0.0.1'].includes(base.hostname)
     ? [Number(base.port || (base.protocol === 'https:' ? 443 : 80)), ...(plan.forward ?? [])]
@@ -396,7 +422,7 @@ if (command === 'capture') {
     process.on('exit', () => bridge.kill())
     sleep(1500)
   }
-  inImage(image, ['scripts/capture.mjs', `src/videos/${folder}/capture.json`, `public/captures/${folder}`], { entrypoint: 'node', publicMode: 'rw' })
+  inImage(image, ['scripts/capture.mjs', `src/videos/${folder}/capture.json`, `public/captures/${folder}`], { entrypoint: 'node', publicMode: 'rw', input: demo })
   bridge?.kill()
   handBack(image, `public/captures/${folder}`)
   console.log(`Done: public/captures/${folder}/`)

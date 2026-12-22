@@ -8,7 +8,7 @@
 // {
 //   "baseUrl": "http://localhost:3000",
 //   "viewport": { "width": 1440, "height": 900 },
-//   "login": [ { "goto": "/login" }, { "fill": "input[type=email]", "value": "$VIDEO_LOGIN_EMAIL" }, … ],
+//   "login": [ { "goto": "/login" }, { "fill": "input[type=email]", "demo": "email" }, … ],
 //   "steps": [ { "goto": "/board" }, { "waitFor": "::-p-text(To do)" }, { "shot": "board" },
 //              { "click": "button.new-card" }, { "type": "textarea", "value": "Invoice export" },
 //              { "wait": 400 }, { "shot": "board-new-card" } ]
@@ -17,7 +17,9 @@
 // scroll (pixels down, or a selector to bring into view), wait (ms), waitFor (a selector;
 // ::-p-text(…) matches visible text), storage ({ key: value } into the page's localStorage, then a
 // reload: a language, a dismissed intro), shot (id), record (id) … stop: film the steps in between.
-// A value starting with $ is read from the environment, so passwords never live in a file.
+// "demo" instead of "value" types a detail of the demo account the person gave for this capture
+// ({"email": …, "password": …}, handed to render.sh capture as its input). It's never looked for on
+// the computer: not in settings, not in files.
 //
 // The app runs on this computer, the browser in Docker. A localhost address works as is: its port
 // (and any in "forward": [8000, …], for an API on another port) is passed through to the computer,
@@ -46,15 +48,19 @@ const [planPath, outDir] = process.argv.slice(2)
 const plan = JSON.parse(readFileSync(planPath, 'utf8'))
 const TIMEOUT = 20000
 
-function value(raw) {
-  if (typeof raw !== 'string' || !raw.startsWith('$')) {
-    return raw
+// The demo account, only when the plan signs in with one: render.mjs hands it over as this script's input.
+const steps = [...(plan.login ?? []), ...plan.steps]
+const demo = steps.some(step => step.demo) ? JSON.parse(readFileSync(0, 'utf8')) : {}
+
+/** What a step types: its own text, or a detail of the demo account. */
+function words(step) {
+  if (!step.demo) {
+    return step.value
   }
-  const name = raw.slice(1)
-  if (!process.env[name]) {
-    throw new Error(`The plan reads $${name}, but it isn't set. Pass it to render.sh: ${name}=… ./render.sh capture …`)
+  if (typeof demo[step.demo] !== 'string') {
+    throw new Error(`The demo account has no "${step.demo}"`)
   }
-  return process.env[name]
+  return demo[step.demo]
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -402,7 +408,7 @@ async function perform(page, step) {
     await glide(page, step.type)
     await press(page)
     await hold(page, 250)
-    for (const character of value(step.value)) {
+    for (const character of words(step)) {
       await act(page, () => page.keyboard.type(character))
       await hold(page, 55)
     }
@@ -452,10 +458,10 @@ async function perform(page, step) {
   } else if (step.click) {
     await page.locator(step.click).setTimeout(TIMEOUT).click()
   } else if (step.fill) {
-    await page.locator(step.fill).setTimeout(TIMEOUT).fill(value(step.value))
+    await page.locator(step.fill).setTimeout(TIMEOUT).fill(words(step))
   } else if (step.type) {
     await page.locator(step.type).setTimeout(TIMEOUT).click()
-    await page.keyboard.type(value(step.value), { delay: 30 })
+    await page.keyboard.type(words(step), { delay: 30 })
   } else if (step.press) {
     await page.keyboard.press(step.press)
   } else if (step.hover) {
@@ -531,7 +537,7 @@ browser = await puppeteer.launch({
 })
 try {
   await openTab()
-  for (const step of [...(plan.login ?? []), ...plan.steps]) {
+  for (const step of steps) {
     try {
       await run(tab, step)
     } catch (error) {

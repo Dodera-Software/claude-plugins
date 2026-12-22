@@ -11,9 +11,8 @@ The request: $ARGUMENTS
 1. **The address.** Take the website address from the request. If there is none, ask for it in one
    plain sentence ("Which website is the video about? For example acme.com"), with nothing before
    it, and wait. Accept it
-   without `https://` and add it yourself. Check it opens
-   (`curl -sL -o /dev/null -w "%{http_code}" <address>`); if it doesn't, say so plainly and ask
-   again.
+   without `https://` and add it yourself. Check it opens; if it doesn't, say
+   so plainly and ask again.
 2. **Then make the video** by following `${CLAUDE_PLUGIN_ROOT}/skills/make/SKILL.md` from step 0,
    in website mode (`${CLAUDE_PLUGIN_ROOT}/skills/make/references/website.md`), whatever is in the
    current folder:

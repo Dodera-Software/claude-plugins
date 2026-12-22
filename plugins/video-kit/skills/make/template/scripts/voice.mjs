@@ -28,7 +28,7 @@ if (major < 20 || (major === 20 && minor < 11)) {
 
 const studio = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const engine = path.join(studio, 'voice')
-const home = process.env.VIDEO_KIT_HOME || path.join(os.homedir(), '.cache', 'video-kit')
+const home = path.join(os.homedir(), '.cache', 'video-kit')
 const manifest = fs.readFileSync(path.join(engine, 'package.json'), 'utf8').replace(/\r\n/g, '\n')
 const dir = path.join(home, `voice-${createHash('sha256').update(manifest).digest('hex').slice(0, 10)}`)
 const ready = path.join(dir, '.ready')
@@ -80,8 +80,7 @@ if (first === '--setup') {
 }
 
 fs.copyFileSync(path.join(engine, 'speak.mjs'), path.join(dir, 'speak.mjs'))
-const run = spawnSync(process.execPath, [path.join(dir, 'speak.mjs'), ...args], {
-  stdio: 'inherit',
-  env: { ...process.env, VIDEO_KIT_MODELS: models }
-})
+// It downloads the voices, which are public, so it gets nothing of the computer's environment: the
+// library it uses would otherwise send along a Hugging Face account it finds there.
+const run = spawnSync(process.execPath, [path.join(dir, 'speak.mjs'), models, ...args], { stdio: 'inherit', env: {} })
 process.exit(run.status ?? 1)

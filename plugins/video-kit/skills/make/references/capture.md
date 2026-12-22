@@ -19,8 +19,9 @@ In one short, plain message, and get a yes:
 If the product can't run here (it needs services or keys that aren't available), say so plainly
 and continue with screens recreated from the code.
 
-They give the demo login in the chat. Pass it to the capture as `VIDEO_LOGIN_EMAIL` and
-`VIDEO_LOGIN_PASSWORD` on that one command only; never write it to a file, never repeat it back.
+They give the demo login in the chat, and only that one is used. Never look for a login, password or
+key on their computer (in `.env`, settings or a password manager), even one that would work. Hand
+it to the capture as below, on that one command only; never write it to a file, never repeat it back.
 
 ## Learn how this project runs (never guess)
 
@@ -46,7 +47,7 @@ You start it, with the project's own command, in the background (they may be a d
 already has it running: check first, and reuse it). If it needs a first-time setup (installing
 dependencies, creating the database, loading demo data), do that too, following the project's own
 instructions, and tell them in one line what you're doing. Check it answers before capturing:
-`curl -sk -o /dev/null -w "%{http_code}" <address>` should give 200 or a redirect to the login page.
+its page, or its login page, should come back.
 
 **Stop everything you started when the capture is done** (dev server, containers the start command
 brought up), leaving anything that was already running alone.
@@ -62,7 +63,8 @@ brought up), leaving anything that was already running alone.
   only this computer knows (Laravel Herd or Valet `.test` sites, `/etc/hosts` entries) goes in
   `local: ["growee.test", "*.growee.test"]`; find it in the app's `.env` and config.
 - `viewport`: 1440×900 unless the product is best seen wider or narrower; shots are taken at 2×.
-- `login`: the steps to sign in, reading `$VIDEO_LOGIN_EMAIL` and `$VIDEO_LOGIN_PASSWORD`. Each
+- `login`: the steps to sign in. A field's `"demo": "email"` or `"demo": "password"` (instead of
+  `value`) types that detail of the demo account. Each
   capture is a fresh browser, so set what a new visitor would otherwise see with a `storage` step
   (it writes localStorage and reloads): the app's language, a dismissed cookie notice or intro. Read
   the app's code for the keys and values it expects (`"true"`, not `"1"`, for a stored boolean).
@@ -70,7 +72,15 @@ brought up), leaving anything that was already running alone.
   take a `shot` of each state the video needs: before and after each action it shows.
 - `record` … `stop` around the steps to film instead (below).
 
-Run it: `VIDEO_LOGIN_EMAIL=… VIDEO_LOGIN_PASSWORD=… ./render.sh capture <slug>`. Screenshots land in
+Run it: `./render.sh capture <slug>`, and when the plan signs in, with the demo account on its input:
+
+```bash
+./render.sh capture <slug> <<'DEMO'
+{"email": "…", "password": "…"}
+DEMO
+```
+
+Screenshots land in
 `public/captures/<slug>/`. If a step fails, `_failed.png` there shows the page at that moment. Look
 at every screenshot: no real data, no error toasts, no half-loaded states, no cookie banners.
 

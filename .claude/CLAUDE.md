@@ -126,8 +126,10 @@ bundled ffmpeg (it has no `fps` filter; use `-r`):
 ### Hard-won rules
 
 - **Captures reach the host at `host.docker.internal`** (with `--add-host … host-gateway` for Linux);
-  that reaches servers bound to 127.0.0.1 too. Only `VIDEO_*` environment variables pass into the
-  container, for demo logins. The render image carries Inter as the answer for system fonts
+  that reaches servers bound to 127.0.0.1 too. Nothing of the computer's environment passes into the
+  container. A demo login goes in as JSON on `render.sh capture`'s input, given by the person in the
+  chat: the plugin directory refuses a plugin that reads logins from the environment or files
+  (`MCP_FORWARDS_CREDENTIAL_ENV`), and `userConfig` values never reach commands a skill runs. The render image carries Inter as the answer for system fonts
   (`fonts.conf`), or apps using the system stack would capture in a fallback font. Keep camera views
   inside the screenshot; past its edge there's nothing to show.
 - **Frame 0 is the preview.** Slack, LinkedIn, X, WhatsApp and Finder show a video's first frame;
@@ -167,8 +169,7 @@ bundled ffmpeg (it has no `fps` filter; use `-r`):
   The pump must be stopped before the browser closes, or the capture never exits.
 - **3D at 4K is memory-hungry.** Every WebGL frame at `--scale=2` is 3840×2160 drawn in software,
   once per tab; a tab per core ran an 8 GB Docker out of memory ("Target closed") in a 3D-heavy
-  scene. `render.mjs` retries a failed render pass once with `--concurrency=2`, and
-  `VIDEO_CONCURRENCY` sets it from the start.
+  scene. `render.mjs` retries a failed render pass once with `--concurrency=2`.
 - **2× is a real 2× screen**, `--force-device-scale-factor=2` with `--window-size`, never puppeteer's
   emulated `deviceScaleFactor`: with emulation, Chrome's own hover checks (after a screenshot, a key
   press, a layout change) look at half the mouse's position, and hover styles blink on whatever is

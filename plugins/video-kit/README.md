@@ -204,8 +204,10 @@ in the project or tell Claude where they are, and it builds the video around the
   `.video-kit` folder in your home folder until you ask Claude to forget them. Versions for Undo
   are kept inside the project's `video` folder for 7 days (the last 30 changes per video) and then
   deleted by themselves.
-- **Real screenshots and recordings** run your product on your computer only. The demo login is
-  passed while they are taken and never written to a file.
+- **Real screenshots and recordings** run your product on your computer only. The demo login
+  is the one you give Claude in the chat: it's typed into your product's login page while they are
+  taken and never written to a file. The plugin never looks for logins, passwords or keys on your
+  computer.
 
 ## If something goes wrong
 

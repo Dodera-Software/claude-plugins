@@ -1,10 +1,10 @@
 // Records a video's voiceover: one file per line, each at the same loudness, and a manifest with
 // every line's length, so the video can be timed to the voice. Runs from the engine folder
-// scripts/voice.mjs installs, never directly.
+// scripts/voice.mjs installs, never directly; the folder the voices are kept in always comes first.
 //
-//   speak.mjs <voice.json> <out dir> <public path>   → <out dir>/<id>.wav …, <out dir>/voice.json
-//   speak.mjs --sample "<text>" <out dir> <voice> …  → <out dir>/<voice>.wav, to choose a voice by ear
-//   speak.mjs --setup                                download the voices once, print "ready"
+//   speak.mjs <models> <voice.json> <out dir> <public path>   → <out dir>/<id>.wav …, <out dir>/voice.json
+//   speak.mjs <models> --sample "<text>" <out dir> <voice> …  → <out dir>/<voice>.wav, to choose a voice by ear
+//   speak.mjs <models> --setup                                download the voices once, print "ready"
 //
 // The script (src/videos/<slug>/voice.json):
 //   {
@@ -30,9 +30,8 @@ const SENTENCE_GAP = 0.22
 const TARGET_RMS = 0.1 // about -20 dBFS, the same for every line
 const PEAK = 0.97
 
-if (process.env.VIDEO_KIT_MODELS) {
-  env.cacheDir = process.env.VIDEO_KIT_MODELS
-}
+const [models, ...args] = process.argv.slice(2)
+env.cacheDir = models
 
 function fail(message) {
   console.error(message)
@@ -218,7 +217,6 @@ async function sample([text, outDir, ...voices]) {
   }
 }
 
-const args = process.argv.slice(2)
 if (args[0] === '--setup') {
   await loadVoices()
   console.log('ready')

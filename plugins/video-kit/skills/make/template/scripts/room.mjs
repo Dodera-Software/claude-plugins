@@ -26,7 +26,8 @@ const TWEAKS = join(HERE, 'src', 'tweaks.json')
 const LISTENING = join(HERE, 'out', 'room-claude.json')
 const PROGRESS = join(HERE, 'out', 'progress.txt')
 const EXPORT_LOG = join(HERE, 'out', 'export.log')
-const [wanted] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const wanted = args.find(arg => !arg.startsWith('--'))
 
 mkdirSync(OUT, { recursive: true })
 mkdirSync(join(HERE, 'out'), { recursive: true })
@@ -914,11 +915,11 @@ function listen(port) {
   })
 }
 
-const port = await listen(Number(process.env.VIDEO_ROOM_PORT) || 3210)
+const port = await listen(3210)
 const address = `http://localhost:${port}/${wanted ? `#${wanted}` : ''}`
 console.log(`Edit room: ${address}`)
 console.log('Only this computer can open it. It stays open until you close it (Ctrl+C here, or "Close" in the page).')
-if (!process.env.VIDEO_ROOM_NO_OPEN) {
+if (!args.includes('--no-open')) {
   if (process.platform === 'darwin') {
     spawn('open', [address], { stdio: 'ignore', detached: true }).unref()
   } else if (process.platform === 'win32') {
