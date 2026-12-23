@@ -25,7 +25,7 @@ say so.
 
 - **Finding ids, "all" or "safe"**: read the reports in `.shipshape/` (`report.md` from a full
   audit, or `libraries.md`, `duplicates.md`, `pagination.md`, `consistency.md`, `dead-code.md`). "safe" means findings with low risk
-  and no open question. If there is no report, or the code has moved on since it was written (the
+  and no open question. "all" means every finding, with the open questions asked first. If there is no report, or the code has moved on since it was written (the
   lines no longer match), say so and run the matching audit's steps for those places first.
 - **A thing named in words** ("our retry helper", "the two modals"): there is no finding yet, so
   make one first, by the rules of the audit it belongs to (`${CLAUDE_PLUGIN_ROOT}/skills/libraries/SKILL.md`,
@@ -35,8 +35,19 @@ say so.
   changing anything. No report file is needed for this; your notes in the chat are the record.
 - **Nothing given**: show the report's table and ask which, with "the safe ones" as the first option.
 
-A finding with an **open question** is not applied until the person has answered it. Ask the
-questions for the chosen findings together, once, before starting.
+**Open questions come first, and they are the person's to answer.** A finding with an open
+question is not applied until they have answered it. Before changing anything, gather the open
+questions of every chosen finding (each finding's "Open question" line and the report's
+"Questions for the owner") and ask them together, in one round, with the session's question tool
+if it has one: each question with its options, your recommended option first, answerable in a
+click. Then stop and wait for the answers.
+
+Decide a question yourself only if the person said so in this request ("decide yourself", "your
+call", "whatever you think best"). "all" is not that permission: it says which findings, not who
+decides. When you do decide for them, list every decision in the final message under its own
+heading, with what you chose and the one-line reason, so they can overrule any of it.
+
+If they don't answer a question, leave that finding unapplied and say so; go on with the rest.
 
 Order the work: security first; then libraries, duplicates, pagination, consistency, dead code
 (there is no point merging code that is about to be replaced; pagination and consistency should
@@ -68,6 +79,13 @@ the code is the truth. If the finding no longer holds, skip it and say why.
 
 ### b. Pin the current behaviour
 
+**Every finding leaves a record of its pin**: the tests that pin it (file and test name), or one
+line saying why none is needed. There are few good reasons for none: a pure deletion of code
+nothing reaches (the proof is the build and the whole suite), a change to wording only, a change
+no test framework in the project can reach (then the proof is looking at it in the running app,
+which you do in step d). "It's a small change" is not a reason. This record goes in the report
+and is counted in the scorecard, so a fix that skipped its pins shows it.
+
 Write tests that record what the code does **today**, before changing it. Pin at a level that
 will still exist afterwards: the function, if its name and signature stay; otherwise the callers
 (the route, the command, the component that uses it), since a test of a function you are about to
@@ -85,7 +103,9 @@ project's own test framework and conventions; put the tests where its tests live
   in the project's component test setup if it has one. If it has none, say that the check will be
   by running the app and looking, and do that in step d.
 
-Run the pins. They pass against the old code (except the marked bugs) before you go on.
+Run the pins. They pass against the old code (except the marked bugs) before you go on. Don't
+edit the code of the next finding until this one has been through steps c to f: changes made
+several findings at a time can't be proven or undone one at a time.
 
 ### c. Read the documentation, then make the change
 
@@ -163,8 +183,16 @@ Fix what it finds and run step d again. If it finds a problem you can't resolve,
 
 Keep a running list: finding, what replaced it, files touched, lines removed and added,
 dependencies added or removed, behaviour changes, test results. If the finding came from a report,
-mark it there once it is applied and reviewed, not before (a line under its title: "Applied
-<date>" or "Skipped: <reason>").
+mark it there once it is applied and reviewed, not before, with its record under its title:
+
+```
+Applied <date>. Pinned by: test/csv.test.ts "keeps a quoted comma", "empty file" (+3 more)
+                | No pin: pure deletion, nothing reaches it.
+Checks: 96 of 96 tests, types, lint, build. Reviewed: yes, 1 problem found and fixed.
+```
+
+or "Skipped: <reason>". For a fix with no report, keep the same record in your notes; the final
+message gives it.
 
 If they asked for commits, one commit per finding, in the project's own message style, with no
 attribution lines unless the project uses them.
@@ -182,7 +210,8 @@ own work with them.
 - Remove anything you created along the way that isn't part of the result: temp folders, scratch
   scripts, the detector's output.
 - Tell them, briefly, in this order, and keep the whole message short enough to read in a minute
-  or two (the report has the detail): a two-sentence result; a table of what was applied; the
+  or two (the report has the detail): a two-sentence result; a table of what was applied, with
+  how each was pinned; the
   behaviour changes (each one, with the input that now gives a different result); what was
   skipped and why, one line each; the checks (test results against the baseline, the runtime
   version used, what the reviewer found); anything that couldn't be verified. The changes are in

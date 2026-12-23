@@ -36,6 +36,7 @@ thousands of both.
 /shipshape:fix                      shows the findings and asks which to apply
 /shipshape:fix L1 D3 P2             those findings (L libraries, D duplicates, P pagination,
                                     C consistency, X dead code)
+/shipshape:fix all                  every finding; asks you the open questions first
 /shipshape:fix safe                 every low-risk finding with no open question
 /shipshape:fix our CSV parser       something you name, without an audit first
 
@@ -77,6 +78,7 @@ Code       −612 lines of custom code, +148 (net −464), 7 files deleted
 Lists      3 unbounded lists now load a page at a time
 Libraries  +3 added (csv-parse, csv-stringify, p-retry), −1 removed
 Bugs       5 wrong behaviours corrected along the way
+Pinned     12 of 14 by tests written first; 2 need none (pure deletions)
 Tests      +31, all passing
 ```
 
@@ -130,7 +132,9 @@ names used as strings, code your framework loads by convention, config, template
 pinned with tests first, the change is made from the library's current documentation, your whole
 test suite runs against the baseline, and a second agent reviews it. Anything that can't be made
 to behave the same is undone and reported. Every difference in behaviour is listed for you.
-Nothing is committed or pushed unless you ask.
+Each fix records the tests that pinned it, and the scorecard counts them. Findings that need a
+decision wait for your answer: it asks them all in one round before it starts, and decides for you
+only if you say so. Nothing is committed or pushed unless you ask.
 
 ## Install
 

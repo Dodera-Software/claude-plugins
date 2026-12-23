@@ -228,11 +228,13 @@ Lists      3 unbounded lists now load a page at a time
 Screens    2 interactions now work the same way everywhere (7 screens changed)
 Libraries  +3 added (csv-parse, csv-stringify, p-retry), −1 removed
 Bugs       5 wrong behaviours corrected along the way
+Pinned     12 of 14 by tests written first; 2 need none (pure deletions)
 Tests      +31, all passing (38 of 38; 2 failed before and still do, unrelated)
 Checked    in the browser: 6 screens, 1 problem found and fixed
 ```
 
-Leave out a line whose number is zero ("Libraries +0 added, −0 removed" says nothing), and use
+"Pinned" is never left out after a fix: it counts the fixed findings whose record names the tests
+that pinned them, and says why the others have none. Leave out any other line whose number is zero ("Libraries +0 added, −0 removed" says nothing), and use
 only the lines that apply (no "Checked in the browser" line if that wasn't done), keep the
 labels and order, and align the columns so it reads at a glance. When some findings were fixed
 earlier, count across the whole report, so the scorecard shows progress on the project and not

@@ -85,14 +85,14 @@ the questions you need answered) and go on to step 5: the summary and scorecard 
 very end, for the whole piece of work.
 
 If the request was only to report, stop here, and say what comes next:
-"`/shipshape:fix safe` applies the low-risk ones; `/shipshape:fix all` everything without an open
-question."
+"`/shipshape:fix safe` applies the low-risk ones; `/shipshape:fix all` everything, asking you the open
+questions first."
 
 ## 5. Fix, when asked
 
 If the request included applying the findings, or they say yes now, follow
 `${CLAUDE_PLUGIN_ROOT}/skills/fix/SKILL.md` for the findings they choose, in its order: security,
-then libraries, then duplicates, then pagination, then consistency, then dead code. Ask the open questions together first.
+then libraries, then duplicates, then pagination, then consistency, then dead code. Ask the open questions together first and wait for the answers, as that skill says.
 
 After the libraries, duplicates, pagination and consistency fixes, **look for dead code once more** in the files that were
 touched (the old helpers, imports, tests and dependencies the changes orphaned) before the final

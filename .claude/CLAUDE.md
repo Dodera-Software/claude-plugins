@@ -411,6 +411,13 @@ and its place in the order in `skills/audit/SKILL.md`. Don't copy shared rules i
   owner asked whether the libraries audit had really looked when it reported one finding.
 - **Only library and tool names leave the computer.** No code, file names or project names in
   searches.
+- **`fix` shows its pins and asks its questions.** In the owner's first real run (intelilang,
+  2026-12-23) `fix all` applied 20 findings with 2 new tests, edited several findings at a time,
+  and decided six open questions itself without asking. So every applied finding now records the
+  tests that pinned it or why none is needed, the scorecard has a "Pinned" line, and open
+  questions are asked in one round before anything changes; "all" is not permission to decide.
+  The owner declined a lighter path for small findings ("everything we find we fix") and is fine
+  with a fix also repairing what the audit listed under "Also noticed".
 - **`fix` never stashes, resets or cleans**; it reverts only files it changed for one finding.
 - **Plain Claude is a strong baseline** on a small project (it found the planted problems and
   avoided the traps unaided). What the skills add is the independent challenge, verified library
