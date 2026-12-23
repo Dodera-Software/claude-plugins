@@ -324,3 +324,85 @@ tag `pr-podcast-v<version>`; the README's sample episodes are assets on the firs
   counting a diff hunk.
 - **Episodes stay out of git** through `.git/info/exclude`, never the project's `.gitignore`.
 - **Style never bends the truth**: any format ("sports commentary") still says each risk plainly.
+
+## shipshape
+
+Makes a codebase professional, one job per skill. Four audits that change no code: `libraries`
+(hand-rolled code a library, the platform, the framework or the project itself already does
+better), `duplicates` (logic, rules and components written more than once), `pagination` (lists,
+tables, dropdowns and endpoints that load everything) and `dead-code` (code nothing uses); `audit`
+runs them all as one workflow; `fix` applies findings; `build` writes a new
+feature from what exists. Its users are developers in any language. More audits are planned (the
+owner wants a workflow that turns any feature or app into a readable, maintainable codebase), each
+as its own skill with one job.
+
+### Layout (inside `plugins/shipshape/`)
+
+```
+.claude-plugin/plugin.json, icon.svg   the plugin (bump version, see Releasing)
+shared/audit.md                        how every audit runs: the bar for a finding, scope, project profile,
+                                       challenge, report. Each audit skill is "step 3" of it
+shared/checking.md                     team sizes, what a brief carries, the sceptic's checklist and verdicts
+shared/report.md                       report format and ids (L, D, P, X), the summary to share, the scorecard
+shared/real-app.md                     the closing offer: run the app, check it in Chrome, fix what's found
+skills/libraries/                      SKILL.md, references/hand-rolled.md and vetting.md, scripts/vet.mjs
+skills/duplicates/                     SKILL.md, references/duplicates.md (jscpd, then reading)
+skills/pagination/                     SKILL.md, references/pagination.md (trace to the query, how it grows)
+skills/dead-code/                      SKILL.md, references/dead-code.md (tools per language, hidden uses)
+skills/audit/SKILL.md                  the workflow: one profile, one team, cross-check, one report, then fix
+skills/fix/SKILL.md                    pin behaviour, change, prove, second-agent review, per finding
+skills/build/SKILL.md                  the ladder before writing, plan table, self-check
+```
+
+### Working on it
+
+```bash
+node plugins/shipshape/skills/libraries/scripts/vet.mjs npm:date-fns npm:request npm:p-retry@6 \
+  pypi:tenacity packagist:league/csv github:apple/swift-collections   # facts; warnings on `request`
+```
+
+Test as a user would with `claude --plugin-dir …/plugins/shipshape` in a project that has planted
+problems *and traps* (a three-line helper, a slug function with a comment saying why it's custom,
+an unused-looking function a framework loads by convention, a
+country dropdown and a "latest 5" widget that need no pagination): an audit that reports a trap as a
+finding has failed. Releasing is as for video-kit, with the tag `shipshape-v<version>`.
+
+### Adding an audit
+
+A new audit is a folder `skills/<name>/` with a SKILL.md that says what to look for and points to
+`shared/audit.md` for everything else, its own `references/`, a finding id letter and report file
+added to the table in `shared/report.md`, its finders' reference path added to `shared/checking.md`,
+and its place in the order in `skills/audit/SKILL.md`. Don't copy shared rules into it.
+
+### Hard-won rules
+
+- **One skill, one job.** The owner split a combined scan into separate audits for better results
+  and so each can be explained and marketed on its own. Don't fold audits back together; shared
+  behaviour goes in `shared/`.
+- **The ladder is the product** of `libraries`: own code, platform, framework, declared
+  dependency, new library, keep. Don't add rules that push toward "always a library"; "use lodash
+  for clamp" is the finding that loses a reader.
+- **No library recommendations in the rules.** `hand-rolled.md` names where to look, never what to
+  install: a name written into a skill goes stale, and vetting exists so that choices come from
+  today's facts. (Tools the audits themselves run, jscpd and the dead-code tools, are named, with
+  the instruction to check they're current.)
+- **Every finding is challenged by an agent that didn't raise it**, and fixes are reviewed the
+  same way. Keep the finder/sceptic split when editing; it is what the owner asked for.
+- **A subagent knows only its brief**: briefs carry the project profile and the reference files by
+  full path, with `${CLAUDE_PLUGIN_ROOT}` resolved.
+- **Agents spend the user's plan**: one extra agent on a small project, never more than 8 in one
+  audit (10 in the full workflow) without asking.
+- **`vet.mjs` prints what a release requires to run.** In testing, the newest `p-retry` needed
+  Node 22 on a Node 20 project and nothing flagged it; "requires" and `name@major` exist for that.
+  The OpenSSF "Maintained" score can be months stale, so it only warns when release dates agree.
+- **jscpd 5 is a Rust binary run through `npx -y jscpd@5`**; `--semantic` downloads a 548 MB
+  model, so it stays off unless asked for. `--changed` leaves `.jscpd-baseline.json` behind.
+- **Every audit ends with a summary to share** (plain text for Slack or email, tasks not findings)
+  **and a scorecard** of counted, never estimated, numbers; `fix` and `build` end with the offer
+  to check the real app in Chrome. The owner asked for all three.
+- **Only library and tool names leave the computer.** No code, file names or project names in
+  searches.
+- **`fix` never stashes, resets or cleans**; it reverts only files it changed for one finding.
+- **Plain Claude is a strong baseline** on a small project (it found the planted problems and
+  avoided the traps unaided). What the skills add is the independent challenge, verified library
+  facts, safe application and the hand-over; keep rule changes aimed there.

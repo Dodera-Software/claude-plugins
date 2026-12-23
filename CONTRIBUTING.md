@@ -12,11 +12,11 @@ code.
 
 1. Fork the repo and make a branch.
 2. Try your change as a user would, in another folder, with this working copy loaded for one
-   session: `claude --plugin-dir /path/to/claude-plugins/plugins/video-kit` (or `pr-podcast`).
+   session: `claude --plugin-dir /path/to/claude-plugins/plugins/video-kit` (or `pr-podcast`, `shipshape`).
 3. Run the checks:
    ```bash
    claude plugin validate .
-   claude plugin validate plugins/video-kit        # and/or plugins/pr-podcast
+   claude plugin validate plugins/video-kit        # and/or plugins/pr-podcast, plugins/shipshape
    cd plugins/video-kit/skills/make/template && npm install && npx tsc --noEmit
    ```
    For changes to the video kit, also look at stills of what you changed
