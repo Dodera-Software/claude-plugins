@@ -39,6 +39,7 @@ A subagent knows only what its brief says. Each brief has:
   - choosing a library: `${CLAUDE_PLUGIN_ROOT}/skills/libraries/references/vetting.md`
   - duplicates: `${CLAUDE_PLUGIN_ROOT}/skills/duplicates/references/duplicates.md`
   - pagination: `${CLAUDE_PLUGIN_ROOT}/skills/pagination/references/pagination.md`
+  - consistency: `${CLAUDE_PLUGIN_ROOT}/skills/consistency/references/consistency.md`
   - dead code: `${CLAUDE_PLUGIN_ROOT}/skills/dead-code/references/dead-code.md`
 - That it must not change any file in the project, and must not put the project's code, file names
   or name into a web search.
@@ -53,9 +54,10 @@ the project on a large one). Whatever the split, a finder returns, for each cand
 
 ```
 - title:
-  kind: replace-with-library | standard-library | framework | installed-dependency | merge | paginate | fix-pagination | delete
+  kind: replace-with-library | standard-library | framework | installed-dependency | merge | paginate | fix-pagination | make-consistent | delete
   where: path:line-line (every place)
-  what it does, and its callers (path:line), or "no callers found" and how you searched:
+  what it does, and its callers (path:line), or "no callers found" and how you searched
+      (for consistency: the house way, with the count and examples):
   evidence: the failing input, the drift, the missing case, the search that found no use; "ran" or "read"
   proposed change: the exact built-in / function at path:line / "needs a library for <job>" /
                    the single home for the merged code / "delete"
@@ -103,7 +105,11 @@ candidate itself, and it should not take any of it on trust. For each finding it
 8. For an unbounded list, follows the chain to the query itself and looks for a limit the finder
    missed (a base class, a global scope, a default in the framework's settings, a serializer), and
    asks what actually adds rows: a collection bounded by nature or by an enforced rule is rejected.
-9. Asks whether the change is worth making at all.
+9. For an inconsistency, re-counts: opens the instances itself, checks that the claimed house way
+   really is the stated rule or the clear majority, and looks for the reason the outlier differs
+   (a different risk, task, audience or platform). No clear house way turns the finding into a
+   question; a difference with a reason is rejected.
+10. Asks whether the change is worth making at all.
 
 It returns one verdict per candidate:
 
@@ -124,7 +130,7 @@ finder, or any security finding, is always checked, never waved through.
   with the sceptic's corrections. Questions go under "Questions for the owner" and are not counted
   as findings. So the counts always add up: raised = confirmed + questions + rejected, and
   findings = confirmed. If the sceptic says two candidates are really one, merge them and count the
-merge on its own ("9 raised, 1 merged into another: 7 confirmed, 1 rejected"). Rejected findings that a reader might expect go under "Checked and kept", with
+merge on its own; a question the sceptic raises itself is added to the questions and counted there ("9 raised, 1 merged into another: 7 confirmed, 1 rejected"). Rejected findings that a reader might expect go under "Checked and kept", with
   the reason; the rest are dropped.
 - If the sceptic and a finder disagree and you can settle it by reading the code, settle it. If you
   can't, it's a question for the owner, not a finding.

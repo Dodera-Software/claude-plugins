@@ -9,8 +9,9 @@ reviewed.
 | `/shipshape:libraries` | Finds code written from scratch that a maintained library, the standard library, your framework or your own project already does better |
 | `/shipshape:duplicates` | Finds logic, rules and components written more than once that should live in one place |
 | `/shipshape:pagination` | Finds lists, tables, dropdowns and endpoints that load everything, with nothing limiting them as the data grows |
+| `/shipshape:consistency` | Finds the same thing done in different ways in the interface: confirmations, dialogs, forms, feedback, wording |
 | `/shipshape:dead-code` | Finds code nothing uses: functions, files, exports, dependencies, config, commented-out code |
-| `/shipshape:audit` | Runs all four in the right order, as one piece of work with one report |
+| `/shipshape:audit` | Runs all five in the right order, as one piece of work with one report |
 | `/shipshape:fix` | Applies findings, one at a time, tested and reviewed |
 | `/shipshape:build` | Builds a new feature from what already exists, so the problems above aren't created |
 
@@ -29,11 +30,12 @@ thousands of both.
 /shipshape:libraries src/billing    one audit, one folder
 /shipshape:duplicates components    one audit, one kind of code
 /shipshape:pagination admin tables
+/shipshape:consistency dialogs
 /shipshape:dead-code dependencies
 
 /shipshape:fix                      shows the findings and asks which to apply
 /shipshape:fix L1 D3 P2             those findings (L libraries, D duplicates, P pagination,
-                                    X dead code)
+                                    C consistency, X dead code)
 /shipshape:fix safe                 every low-risk finding with no open question
 /shipshape:fix our CSV parser       something you name, without an audit first
 
@@ -41,7 +43,7 @@ thousands of both.
 ```
 
 You can also just ask ("is there anything here a library could do?", "find the duplicated
-logic", "which lists have no pagination?", "what can we delete?", "don't write this from scratch"), and Claude picks the right one.
+logic", "which lists have no pagination?", "do our dialogs all work the same way?", "what can we delete?", "don't write this from scratch"), and Claude picks the right one.
 
 ## What you get at the end
 
@@ -114,6 +116,12 @@ is fetched: paging in the browser over a full download doesn't count. It asks wh
 grow (countries don't; orders do), and checks the pagination you already have for a maximum page
 size, a stable order and filters applied before paging.
 
+**One way of doing each thing.** It lists every place the interface confirms, opens a dialog,
+validates a form, saves, reports success or failure, loads and names things, finds the way your
+product does each most of the time (or the rule you wrote down), and reports the screens that
+differ, most urgently a delete that asks first in nine places and not in the tenth. It holds the
+product to its own way; it doesn't redesign it, and where there is no settled way it asks you.
+
 **Dead code, proven dead.** It starts from your compiler's and linter's own warnings and a
 dead-code tool for your language, then rules out the hidden uses that make deleting dangerous:
 names used as strings, code your framework loads by convention, config, templates, public API.
@@ -150,7 +158,7 @@ check at the end uses Claude's Chrome extension or built-in browser if you have 
 
 **It uses agents.** On a small project an audit reads the code itself and starts one checker. On
 a medium project it starts about five (readers, a researcher, a checker); never more than eight
-in one audit, or ten in the full workflow, without asking. So it uses more of your plan than an
+in one audit, or twelve in the full workflow, without asking. So it uses more of your plan than an
 ordinary question.
 
 ## If something goes wrong
@@ -186,7 +194,8 @@ ran an audit.
   runs, the bar for a finding), `checking.md` (the team and the checker's list), `report.md` (the
   report, the summary to share, the scorecard), `real-app.md` (the browser check). Per skill, in
   its `references/`: `hand-rolled.md` and `vetting.md` (libraries), `duplicates.md`,
-  `pagination.md`, `dead-code.md`.
+  `pagination.md`,
+  `consistency.md`, `dead-code.md`.
 - **Library facts by hand:**
   `node skills/libraries/scripts/vet.mjs npm:date-fns npm:p-retry@6 pypi:tenacity packagist:league/csv github:apple/swift-collections`
   (add `--json`). No dependencies; it reads the deps.dev API, the registries and the OpenSSF

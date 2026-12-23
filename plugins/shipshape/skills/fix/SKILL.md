@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Apply shipshape findings safely: replace hand-rolled code with the vetted library, built-in or existing function, merge duplicated logic or components into one place, paginate lists that load everything, delete dead code. One finding at a time, with the old behaviour pinned by tests first, each change reviewed by a second agent, and an offer to check the real app in the browser at the end. Use after /shipshape:libraries, /shipshape:duplicates, /shipshape:pagination, /shipshape:dead-code or /shipshape:audit, or when someone asks to swap custom code for a library, replace a home-made implementation, consolidate or deduplicate code, extract shared logic or a shared component, add pagination to a list or endpoint, remove unused code, or "use X instead of our own".
+description: Apply shipshape findings safely: replace hand-rolled code with the vetted library, built-in or existing function, merge duplicated logic or components into one place, paginate lists that load everything, bring inconsistent screens to the product's one way of doing things, delete dead code. One finding at a time, with the old behaviour pinned by tests first, each change reviewed by a second agent, and an offer to check the real app in the browser at the end. Use after /shipshape:libraries, /shipshape:duplicates, /shipshape:pagination, /shipshape:consistency, /shipshape:dead-code or /shipshape:audit, or when someone asks to swap custom code for a library, replace a home-made implementation, consolidate or deduplicate code, extract shared logic or a shared component, add pagination to a list or endpoint, make dialogs, forms or flows behave the same everywhere, remove unused code, or "use X instead of our own".
 argument-hint: "[optional: finding ids from a report (\"L1 D3 P2\"), \"all\", \"safe\" for the low-risk ones, or what to change (\"our CSV parser\")]"
 ---
 
@@ -24,12 +24,13 @@ say so.
 ## 1. What to apply
 
 - **Finding ids, "all" or "safe"**: read the reports in `.shipshape/` (`report.md` from a full
-  audit, or `libraries.md`, `duplicates.md`, `pagination.md`, `dead-code.md`). "safe" means findings with low risk
+  audit, or `libraries.md`, `duplicates.md`, `pagination.md`, `consistency.md`, `dead-code.md`). "safe" means findings with low risk
   and no open question. If there is no report, or the code has moved on since it was written (the
   lines no longer match), say so and run the matching audit's steps for those places first.
 - **A thing named in words** ("our retry helper", "the two modals"): there is no finding yet, so
   make one first, by the rules of the audit it belongs to (`${CLAUDE_PLUGIN_ROOT}/skills/libraries/SKILL.md`,
-  `…/duplicates/SKILL.md`, `…/pagination/SKILL.md` or `…/dead-code/SKILL.md`): read the code and its callers, decide what
+  `…/duplicates/SKILL.md`, `…/pagination/SKILL.md`, `…/consistency/SKILL.md` or
+  `…/dead-code/SKILL.md`): read the code and its callers, decide what
   replaces it, vet any new library. Tell them in a few lines what you'll do and why before
   changing anything. No report file is needed for this; your notes in the chat are the record.
 - **Nothing given**: show the report's table and ask which, with "the safe ones" as the first option.
@@ -37,9 +38,9 @@ say so.
 A finding with an **open question** is not applied until the person has answered it. Ask the
 questions for the chosen findings together, once, before starting.
 
-Order the work: security first; then libraries, duplicates, pagination, dead code (there is no
-point merging code that is about to be replaced; pagination should use the shared helper the
-merge produced; and all three leave new dead code behind); within that, a finding before the ones that depend on it.
+Order the work: security first; then libraries, duplicates, pagination, consistency, dead code
+(there is no point merging code that is about to be replaced; pagination and consistency should
+use the shared code the merge produced; and all of them leave new dead code behind); within that, a finding before the ones that depend on it.
 
 ## 2. Before touching anything
 
@@ -107,6 +108,10 @@ Run the pins. They pass against the old code (except the marked bugs) before you
   "Applying a finding safely". Bound the query first, then the handler, then the UI, in the way
   the project already paginates; enforce a maximum page size on the server; keep every other
   consumer of the endpoint working.
+- **Consistency**: read `${CLAUDE_PLUGIN_ROOT}/skills/consistency/references/consistency.md`,
+  "Applying a finding safely". Bring each outlier to the house way through the shared component
+  most places already use, without redesigning it; change wording in every language file; say
+  what will behave differently for people used to the old way.
 - **A merge**: put the single implementation where the finding said, starting from the most
   complete copy. Carry over every deliberate difference as a parameter or a variant; settle every
   accidental one the way the person answered, or the way the tests and callers show is right.

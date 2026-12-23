@@ -1,6 +1,6 @@
 # How every shipshape audit runs
 
-`libraries`, `duplicates`, `pagination` and `dead-code` each look for one thing, and all run the
+`libraries`, `duplicates`, `pagination`, `consistency` and `dead-code` each look for one thing, and all run the
 same way:
 know the project, find candidates, have every candidate challenged by an agent that didn't raise
 it, report what survived, and end with a summary a team can act on. This file is that common
@@ -90,7 +90,7 @@ Keep `.shipshape/` out of git by adding it to `.git/info/exclude` (never to the 
 `.gitignore`, which is theirs).
 
 In the chat, in this order: one or two sentences on the result (anything that is a security matter
-first, including one noticed outside this audit's own subject); the summary to share, in one code block ready to copy; the **scorecard** (`shared/report.md`,
+or a way to lose data first, including one noticed outside this audit's own subject); the summary to share, in one code block ready to copy; the **scorecard** (`shared/report.md`,
 "The scorecard"), the counted numbers of what was found; where the full report is; and what
 `/shipshape:fix` would do next ("`/shipshape:fix L1 L3` applies those two, each tested on its
 own"). Don't start changing code from an audit.

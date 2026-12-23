@@ -75,4 +75,4 @@ finder's endpoint are often the same finding seen from two ends, and are reporte
 
 `.shipshape/pagination.md`, findings `P1`, `P2`, …, in the format of
 `${CLAUDE_PLUGIN_ROOT}/shared/report.md`. Kind is "Paginate" (or "Fix pagination" for pagination
-that exists and is unsound); "Replace with" says how it should be bounded.
+that exists and is unsound); "What to do" says how it should be bounded.

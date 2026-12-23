@@ -9,6 +9,7 @@ read the top in a minute, decide on any single finding from its own block, and h
 | `/shipshape:libraries` | `.shipshape/libraries.md` | L1, L2, … |
 | `/shipshape:duplicates` | `.shipshape/duplicates.md` | D1, D2, … |
 | `/shipshape:pagination` | `.shipshape/pagination.md` | P1, P2, … |
+| `/shipshape:consistency` | `.shipshape/consistency.md` | C1, C2, … |
 | `/shipshape:dead-code` | `.shipshape/dead-code.md` | X1, X2, … |
 | `/shipshape:audit` (all of them) | `.shipshape/report.md` | the same ids, in one list |
 
@@ -19,10 +20,12 @@ own file. Whatever the audit, the summary to share goes in `.shipshape/summary.m
 
 Findings are listed most valuable first. Rank by what the project gains:
 
-1. **Security**: hand-rolled auth, crypto, tokens, escaping; random IDs from a non-secure source.
+1. **Security and lost work**: hand-rolled auth, crypto, tokens, escaping; random IDs from a
+   non-secure source; anything that lets a person destroy or lose data without meaning to.
 2. **Wrong today**: an input the code mishandles and that real callers can send; copies that have
    drifted so the product behaves differently in two places; a list on a main screen that grows
-   forever with nothing limiting it.
+   forever with nothing limiting it; a destructive action that asks first on some screens and
+   not on others.
 3. **Large and fragile**: a lot of custom code for a solved problem, or logic repeated many times.
 4. **Tidy-ups**: small duplicates, a dead twin to delete.
 
@@ -33,13 +36,13 @@ padding it with weak findings is the failure these audits exist to avoid.
 ## Template
 
 ```markdown
-# Shipshape report: <libraries | duplicates | pagination | dead code | full audit>
+# Shipshape report: <libraries | duplicates | pagination | consistency | dead code | full audit>
 
-<project or path> · <date> · <files read> files read of <files in scope>
+<project or path> · <today's date, from the system clock: `date +%F`> · <files read> files read of <files in scope>
 
 **<N> findings**: <the count by kind, in this audit's own terms: "5 to replace with a library or
-built-in", "4 duplicates to merge", "4 lists to paginate, 3 where pagination is unsound", "3 to
-delete">. <Where it applies: "About <lines> lines of custom code could go."> <One sentence on the
+built-in", "4 duplicates to merge", "4 lists to paginate, 3 where pagination is unsound", "5 interactions to make
+consistent", "3 to delete">. <Where it applies: "About <lines> lines of custom code could go."> <One sentence on the
 overall state.>
 
 <If anything limited the audit: "No web access, library findings are not verified online",
@@ -50,23 +53,26 @@ overall state.>
 | L1 | Hand-rolled password hashing | `src/auth/hash.ts:12` | `argon2` (new) | S | Medium |
 | D1 | Email validation written 3 times | `src/routes/users.ts:40` +2 | one schema in `src/schemas/user.ts` | S | Low |
 | P1 | Orders table loads every order | `src/pages/Orders.tsx:31` +2 | page the query, with the project's `Paginator` | M | Medium |
+| C1 | Deleting a project asks first; deleting a member doesn't | `src/pages/Members.vue:88` | the `ConfirmDialog` 9 other deletes use | S | Low |
 | X1 | `legacyExport` has no callers | `src/export/legacy.ts:1-88` | delete | S | Low |
 
 ## L1. <Short title>
 
 - **Kind**: Replace with a library | Use the standard library | Use the framework | Use an
-  installed dependency | Merge duplicates | Paginate | Fix pagination | Delete
+  installed dependency | Merge duplicates | Paginate | Fix pagination | Make consistent | Delete
 - **Where**: `path/file.ext:12-48` (and every other place, one per line: each copy of a
   duplicate; for a list, the whole chain from where it is rendered to the request, the handler
   and the query)
-- **What it does**: one or two sentences, and who calls it.
+- **What it does**: one or two sentences, and who calls it. (For a consistency finding: the
+  house way, how many places follow it, and two or three examples.)
 - **Why change it**: the concrete problem. A failing input, the drift between copies, the missing
   case, the security weakness, what makes a list grow and what happens when it has. Say whether
   you ran it or read it.
-- **Replace with**: the exact thing: the built-in and the version that has it, the framework
+- **What to do**: the exact thing: the built-in and the version that has it, the framework
   feature, the existing function at `path:line`, or the library with version, licence, last
   release and why it was chosen over the alternative. For duplicates: the single home, and which
-  copy becomes the base.
+  copy becomes the base. For consistency: the house way the outliers should follow, and the
+  shared component that carries it.
 - **Docs**: link to the page read, for the version named. Needed whenever the change relies on
   how a library or framework behaves (in any audit, not only libraries: a paginator's options, a
   database driver's streaming). If you could not read it, say "not verified" and word the change
@@ -98,7 +104,7 @@ exists so the same suggestion isn't raised again.
 ## Also noticed
 
 Important things seen along the way that are outside this audit: a security hole, a crash, a
-missing check. One line each with `file:line`, no analysis. A security matter seen here is still
+missing check. One line each with `file:line`, no analysis. A security matter, or a way to lose data, seen here is still
 said first in the chat message and listed in the summary to share, worded as what you saw and
 what you couldn't see ("no route checks who is calling; is that handled in front of this API?"),
 because nobody should learn about it from the last section of a report. Leave the section out when empty;
@@ -107,7 +113,10 @@ never use it for style opinions.
 ## How this was scanned
 
 Scope, what was left out, the detector's settings, the libraries looked up and when, and how many
-candidates were raised and how many the checker confirmed, turned into questions and rejected.
+candidates were raised and how many the checker confirmed, turned into questions and rejected:
+in a full audit, those numbers **for each audit**, so a reader can see that an audit with few
+findings still looked ("libraries: 6 raised, 1 confirmed, 5 rejected"). Rejected candidates a
+reader would expect to see are named under "Checked and kept" with the reason.
 Three or four lines.
 ```
 
@@ -148,7 +157,7 @@ It is written for people who haven't seen the audit and may not open the report,
   owns the code can reply in the thread.
 - No mention of agents, of this tool's internals or of how the audit worked. One closing line says
   where the full report with file and line details is.
-- Around 150 words for a typical audit; up to about 300 when there are many tasks and decisions.
+- As short as the tasks allow: about 30 words a task, up to about 300 in all.
 
 ```text
 <What this is, in the audit's own words: "Code clean-up for", "Lists and pagination in"> <project>: <N> things worth doing, <M> of them urgent.
@@ -190,29 +199,33 @@ After an audit:
 
 ```text
 Shipshape: <project>
-Found      15 things worth doing   (5 libraries · 4 duplicates · 3 pagination · 3 dead code)
+Found      18 things worth doing   (5 libraries · 4 duplicates · 3 pagination · 3 consistency · 3 dead code)
 Urgent     2 (security)
 Could go   ~640 lines of custom code
-Checked    23 candidates raised: 15 confirmed, 3 questions for you, 5 rejected
+Checked    27 candidates raised: 18 confirmed, 3 questions for you, 6 rejected
 Read       84 of 84 source files
 ```
 
 ("Could go" is the one estimate, marked with "~": the lines the findings cover. Leave it out for
-an audit that doesn't remove code, such as pagination. "Urgent" counts the findings ranked
-"Security" or "Wrong today" and says which: "2 (1 security, 1 wrong today)". For a single audit,
+an audit that doesn't remove code, such as pagination. "Urgent" counts the findings in the first two ranks
+and says which: "2 (1 security, 1 wrong today)"; an audit's own ranking, where its reference has
+one, maps onto these four ranks in order. For a single audit,
 break "Found" down by that audit's kinds instead of by audit: "7 (4 to paginate, 3 unsound
 pagination)". If candidates were merged after being raised, say so and keep the sum true: "9
-raised, 1 merged into another: 7 confirmed, 0 questions, 1 rejected".)
+raised, 1 merged into another: 7 confirmed, 0 questions, 1 rejected". "Questions for you" is the
+number of questions the person has to answer, wherever they came from: candidates that became
+questions, open questions inside findings, and questions the checker added.)
 
 After a fix, or at the end of the full workflow:
 
 ```text
 Shipshape: <project>
-Fixed      12 of 15 findings       (4 of 5 libraries · 3 of 4 duplicates · 3 of 3 pagination · 2 of 3 dead code)
-Left       2 waiting on your answer, 1 skipped (would change public URLs)
+Fixed      14 of 18 findings       (4 of 5 libraries · 3 of 4 duplicates · 3 of 3 pagination · 2 of 3 consistency · 2 of 3 dead code)
+Left       3 waiting on your answer, 1 skipped (would change public URLs)
 Code       −612 lines of custom code, +148 (net −464), 7 files deleted
 Copies     4 duplicated rules now live in one place each
 Lists      3 unbounded lists now load a page at a time
+Screens    2 interactions now work the same way everywhere (7 screens changed)
 Libraries  +3 added (csv-parse, csv-stringify, p-retry), −1 removed
 Bugs       5 wrong behaviours corrected along the way
 Tests      +31, all passing (38 of 38; 2 failed before and still do, unrelated)

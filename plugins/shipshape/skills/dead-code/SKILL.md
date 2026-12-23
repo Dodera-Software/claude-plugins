@@ -62,7 +62,7 @@ the heart of the audit: one real use and the candidate is rejected.
 ## The report
 
 `.shipshape/dead-code.md`, findings `X1`, `X2`, …, in the format of
-`${CLAUDE_PLUGIN_ROOT}/shared/report.md`. Kind is always "Delete"; "Replace with" says what goes
+`${CLAUDE_PLUGIN_ROOT}/shared/report.md`. Kind is always "Delete"; "What to do" says what goes
 with it (its tests, its imports, the dependency only it used). Group many small certain findings
 of one kind into one finding ("14 unused exports in `src/utils`", listed) so the report stays
 readable and the fix stays one reviewable change.

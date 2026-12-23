@@ -29,7 +29,7 @@
     },
     {
       "name": "shipshape",
-      "description": "Makes a codebase professional, one job at a time: finds code written from scratch that a maintained library or your own project already does better, logic and components written twice, lists and tables that load everything with no pagination, and code nothing uses. Agents read the project, a separate one tries to disprove every finding, and libraries are checked live for activity, licence, advisories and fit. Then it fixes them one at a time, tested and reviewed, with a summary for your team and a scorecard: /shipshape:audit, /shipshape:libraries, /shipshape:duplicates, /shipshape:pagination, /shipshape:dead-code, /shipshape:fix and /shipshape:build.",
+      "description": "Makes a codebase professional, one job at a time: finds code written from scratch that a maintained library or your own project already does better, logic and components written twice, lists and tables that load everything with no pagination, screens that do the same thing in different ways, and code nothing uses. Agents read the project, a separate one tries to disprove every finding, and libraries are checked live for activity, licence, advisories and fit. Then it fixes them one at a time, tested and reviewed, with a summary for your team and a scorecard: /shipshape:audit, /shipshape:libraries, /shipshape:duplicates, /shipshape:pagination, /shipshape:consistency, /shipshape:dead-code, /shipshape:fix and /shipshape:build.",
       "author": {
         "name": "Dodera Software"
       },

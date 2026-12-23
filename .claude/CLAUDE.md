@@ -327,10 +327,11 @@ tag `pr-podcast-v<version>`; the README's sample episodes are assets on the firs
 
 ## shipshape
 
-Makes a codebase professional, one job per skill. Four audits that change no code: `libraries`
+Makes a codebase professional, one job per skill. Five audits that change no code: `libraries`
 (hand-rolled code a library, the platform, the framework or the project itself already does
 better), `duplicates` (logic, rules and components written more than once), `pagination` (lists,
-tables, dropdowns and endpoints that load everything) and `dead-code` (code nothing uses); `audit`
+tables, dropdowns and endpoints that load everything), `consistency` (the same thing done in
+different ways in the interface) and `dead-code` (code nothing uses); `audit`
 runs them all as one workflow; `fix` applies findings; `build` writes a new
 feature from what exists. Its users are developers in any language. More audits are planned (the
 owner wants a workflow that turns any feature or app into a readable, maintainable codebase), each
@@ -343,11 +344,12 @@ as its own skill with one job.
 shared/audit.md                        how every audit runs: the bar for a finding, scope, project profile,
                                        challenge, report. Each audit skill is "step 3" of it
 shared/checking.md                     team sizes, what a brief carries, the sceptic's checklist and verdicts
-shared/report.md                       report format and ids (L, D, P, X), the summary to share, the scorecard
+shared/report.md                       report format and ids (L, D, P, C, X), the summary to share, the scorecard
 shared/real-app.md                     the closing offer: run the app, check it in Chrome, fix what's found
 skills/libraries/                      SKILL.md, references/hand-rolled.md and vetting.md, scripts/vet.mjs
 skills/duplicates/                     SKILL.md, references/duplicates.md (jscpd, then reading)
 skills/pagination/                     SKILL.md, references/pagination.md (trace to the query, how it grows)
+skills/consistency/                    SKILL.md, references/consistency.md (inventory, the house way, outliers)
 skills/dead-code/                      SKILL.md, references/dead-code.md (tools per language, hidden uses)
 skills/audit/SKILL.md                  the workflow: one profile, one team, cross-check, one report, then fix
 skills/fix/SKILL.md                    pin behaviour, change, prove, second-agent review, per finding
@@ -391,7 +393,7 @@ and its place in the order in `skills/audit/SKILL.md`. Don't copy shared rules i
 - **A subagent knows only its brief**: briefs carry the project profile and the reference files by
   full path, with `${CLAUDE_PLUGIN_ROOT}` resolved.
 - **Agents spend the user's plan**: one extra agent on a small project, never more than 8 in one
-  audit (10 in the full workflow) without asking.
+  audit (12 in the full workflow) without asking.
 - **`vet.mjs` prints what a release requires to run.** In testing, the newest `p-retry` needed
   Node 22 on a Node 20 project and nothing flagged it; "requires" and `name@major` exist for that.
   The OpenSSF "Maintained" score can be months stale, so it only warns when release dates agree.
@@ -400,6 +402,13 @@ and its place in the order in `skills/audit/SKILL.md`. Don't copy shared rules i
 - **Every audit ends with a summary to share** (plain text for Slack or email, tasks not findings)
   **and a scorecard** of counted, never estimated, numbers; `fix` and `build` end with the offer
   to check the real app in Chrome. The owner asked for all three.
+- **`consistency` is not a design review.** It holds the product to its own way (a stated rule,
+  else the clear majority, with the count as evidence) and never picks a pattern by preference;
+  no clear house way is a question for the owner. The owner asked for it so that users meet one
+  way of doing each thing (dialogs and the like), not a nicer design.
+- **Reports take today's date from the system clock** (`date +%F`); a live run dated its report a
+  day ahead. In a full audit the raised/confirmed/rejected counts are given per audit, because the
+  owner asked whether the libraries audit had really looked when it reported one finding.
 - **Only library and tool names leave the computer.** No code, file names or project names in
   searches.
 - **`fix` never stashes, resets or cleans**; it reverts only files it changed for one finding.
