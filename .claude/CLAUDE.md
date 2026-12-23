@@ -151,7 +151,8 @@ bundled ffmpeg (it has no `fps` filter; use `-r`):
   is empty). Keep those guards.
 - **Never close Docker Desktop.** The script starts it when it isn't running and leaves it open;
   people use it for other things. Its own containers run with `--rm`, so nothing of the video's is
-  left behind. The only quit is the restart of a Docker stuck while starting. The same when testing
+  left behind. The only quit is the restart of a Docker that the script started itself and that got
+  stuck while starting; one that was already open and doesn't answer is waited for and then left alone. The same when testing
   by hand: stop what you started (dev servers, containers), never Docker Desktop.
 - **One script for every system.** `render.sh` only sets `MSYS_NO_PATHCONV` (Git Bash on Windows
   would otherwise rewrite arguments like `/pricing` into Windows paths) and runs

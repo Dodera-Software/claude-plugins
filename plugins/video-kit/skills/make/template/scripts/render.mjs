@@ -116,7 +116,7 @@ function launchDocker() {
   }
 }
 
-// Only for a Docker Desktop stuck while starting: quit it (it sometimes ignores "quit"; give it 20
+// Only for a Docker Desktop this script started itself and that got stuck while starting: quit it (it sometimes ignores "quit"; give it 20
 // seconds, then stop it) so it can be started again.
 function quitStuckDocker() {
   if (MAC) {
@@ -154,6 +154,18 @@ function startDocker() {
   if (!existsSync(MAC ? '/Applications/Docker.app' : WINDOWS_APP)) {
     console.error('Docker Desktop is not installed: https://www.docker.com/products/docker-desktop/')
     process.exit(1)
+  }
+  // Open but not answering: it is busy with other work, or on its way out. Either way it is waited
+  // for and never stopped, because other projects may be running in it.
+  for (let i = 0; i < 120 && desktopRunning(); i++) {
+    if (dockerAnswers()) {
+      return
+    }
+    sleep(1000)
+  }
+  if (desktopRunning()) {
+    console.error('Docker Desktop is open but does not answer. It is left as it is, because other work may be running in it: restart it yourself, then try again.')
+    finish(1)
   }
   console.log('Starting Docker Desktop...')
   launchDocker()
